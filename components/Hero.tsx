@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useAudio } from "@/components/AudioContext";
 
+const VIDEO_ID = "ZWFtNVO4COk";
+
 const MARQUEE_ITEMS = [
   "EVENT MANAGEMENT",
   "EXHIBITION DESIGN",
@@ -16,20 +18,26 @@ const MARQUEE_ITEMS = [
 ];
 
 export default function Hero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [muted, setMuted] = useState(true);
   const { audioActive, setAudioActive } = useAudio();
   const heroInView = useInView(sectionRef, { margin: "-10% 0px -10% 0px" });
 
+  const postYT = (func: string) => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: "" }),
+      "*"
+    );
+  };
+
   const toggleMute = () => {
-    if (!videoRef.current) return;
     if (muted) {
-      videoRef.current.muted = false;
+      postYT("unMute");
       setMuted(false);
       setAudioActive(true);
     } else {
-      videoRef.current.muted = true;
+      postYT("mute");
       setMuted(true);
       setAudioActive(false);
     }
@@ -44,14 +52,19 @@ export default function Hero() {
         style={{ height: "max(100vh, 56.25vw)" }}
       >
         {/* Video BG */}
-        <video
-          ref={videoRef}
-          className="absolute inset-0 w-full h-full object-cover z-0"
-          src="/hero-video.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
+        <iframe
+          ref={iframeRef}
+          className="absolute z-0 pointer-events-none"
+          style={{
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "max(100%, 177.78vh)",
+            height: "max(100%, 56.25vw)",
+          }}
+          src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&playlist=${VIDEO_ID}&enablejsapi=1&start=5`}
+          allow="autoplay; encrypted-media"
+          title="Hero background"
         />
 
         {/* Dark overlay */}
